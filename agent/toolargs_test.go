@@ -44,6 +44,7 @@ func TestOptionalIntArg(t *testing.T) {
 		wantErr string
 	}{
 		{name: "missing", args: map[string]any{}, wantOK: false},
+		{name: "null", args: map[string]any{"key": nil}, wantOK: false},
 		{name: "int", args: map[string]any{"key": 5}, want: 5, wantOK: true},
 		{name: "int64", args: map[string]any{"key": int64(7)}, want: 7, wantOK: true},
 		{name: "whole float", args: map[string]any{"key": float64(42)}, want: 42, wantOK: true},

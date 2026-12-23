@@ -996,6 +996,31 @@ func TestReadRejectsInvalidRange(t *testing.T) {
 	}
 }
 
+func TestReadTreatsNullRangeAsOmitted(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "note.txt"), []byte("one\ntwo\nthree\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// Models often send JSON null for optional parameters they don't use.
+	for _, tt := range []struct {
+		args map[string]any
+		want string
+	}{
+		{map[string]any{"path": "note.txt", "start": nil, "end": nil}, "one\ntwo\nthree\n"},
+		{map[string]any{"path": "note.txt", "start": 2, "end": nil}, "two\nthree\n"},
+		{map[string]any{"path": "note.txt", "start": nil, "end": 2}, "one\ntwo\n"},
+	} {
+		r, err := (&Read{}).Execute(t.Context(), agent.ToolContext{WorkingDir: dir}, tt.args)
+		if err != nil {
+			t.Fatalf("read %v: %v", tt.args, err)
+		}
+		if r.Content != tt.want {
+			t.Fatalf("read %v = %q, want %q", tt.args, r.Content, tt.want)
+		}
+	}
+}
+
 func writeTestPNG(t *testing.T, dir, name string) []byte {
 	t.Helper()
 	img := image.NewRGBA(image.Rect(0, 0, 2, 2))

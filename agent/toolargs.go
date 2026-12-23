@@ -16,10 +16,11 @@ func RequiredStringArg(args map[string]any, key string) (string, error) {
 	return value, nil
 }
 
-// OptionalIntArg accepts whole JSON numbers and numeric strings. A malformed supplied value is an error.
+// OptionalIntArg accepts whole JSON numbers and numeric strings. A missing or
+// null value is treated as not supplied. A malformed supplied value is an error.
 func OptionalIntArg(args map[string]any, key string) (int, bool, error) {
 	value, ok := args[key]
-	if !ok {
+	if !ok || value == nil {
 		return 0, false, nil
 	}
 	switch v := value.(type) {
